@@ -1,0 +1,33 @@
+import React from 'react';
+import ClinicLayout from '@/layouts/clinic-layout';
+import useImport from '@/hooks/use-import';
+import { PatientField } from '@/types/patient';
+import { UserPlus } from 'lucide-react';
+import PageHeader from '@/components/shared/page-header';
+import PatientForm from './components/patient-form';
+import BackBtn from '@/components/shared/back-btn';
+
+interface CreateProps {
+    clinic?: any;
+    custom_fields?: PatientField[];
+}
+
+export default function Create({ clinic: serverClinic, custom_fields = [] }: CreateProps) {
+    const { t, tc} = useImport();
+   
+    return (
+        <ClinicLayout title={t('patients.add_new', 'Add New Patient')}>
+            <div className="space-y-6">
+                <PageHeader
+                    icon={<UserPlus className="h-7 w-7 text-primary" />}
+                    title={t('patients.add_new')}
+                >
+                   
+                    <BackBtn />
+                </PageHeader>
+
+                <PatientForm clinic={serverClinic} custom_fields={custom_fields} />
+            </div>
+        </ClinicLayout>
+    );
+}
