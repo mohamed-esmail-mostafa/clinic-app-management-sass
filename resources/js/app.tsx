@@ -9,6 +9,7 @@ import SettingsLayout from '@/layouts/settings/layout';
 import '@/i18n/index'
 import '@/hooks/use-pwa-install';
 import { registerSW } from 'virtual:pwa-register';
+import NavigationProgress from './components/ui/navigation-progress';
 const appName = import.meta.env.VITE_APP_NAME || 'عيادتي';
 
 
@@ -47,12 +48,14 @@ createInertiaApp({
             <TooltipProvider delayDuration={0}>
                 {app}
                 <Toaster />
+                <NavigationProgress />
             </TooltipProvider>
         );
     },
-    progress: {
-        color: '#1d40af',
-    },
+    // progress: {
+    //     color: '#1d40af',
+    // },
+    progress: false,
 });
 
 // This will set light / dark mode on load...

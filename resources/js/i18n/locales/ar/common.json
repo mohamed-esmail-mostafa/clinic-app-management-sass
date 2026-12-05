@@ -47,5 +47,7 @@
   "clear_filters": " مسح الفلاتر ",
   "delete-title":" مسح هذا العنصر ",
   "delete-description":" هل انت متآكد من مسح هذا العنصر ؟   ",
-  "all_types":" كل الانواع "
+  "all_types":" كل الانواع ",
+  "loading-page": " جاري التحميل ... ",
+  "please-wait": " من فضلك انتظر ... "
 }

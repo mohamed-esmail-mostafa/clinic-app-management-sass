@@ -146,3 +146,26 @@
 html[lang="ar"] * {
     font-family: "Cairo", sans-serif;
 }
+
+
+
+
+@keyframes navigation-progress {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    50% {
+        transform: translateX(150%);
+    }
+
+    100% {
+        transform: translateX(300%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-\[navigation-progress_1\.2s_ease-in-out_infinite\] {
+        animation-duration: 2.5s;
+    }
+}

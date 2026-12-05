@@ -25,6 +25,10 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
+    lng: 'ar',
+    fallbackLng: 'ar',
+
+    
     resources: {
       en: {
         translation: en,
@@ -47,7 +51,7 @@ i18n
         booking: arBooking
       },
     },
-    fallbackLng: 'ar',
+  
     defaultNS: 'translation',
     ns: [
       'translation',
