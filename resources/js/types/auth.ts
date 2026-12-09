@@ -10,6 +10,7 @@ export type User = {
     avatar_public_id?: string | null;
     phone?: string | null;
     role_id?: number | null;
+    
     email_verified_at: string | null;
     two_factor_confirmed_at?: string | null;
     two_factor_enabled?: boolean;
@@ -17,7 +18,7 @@ export type User = {
     updated_at: string;
     [key: string]: unknown;
     clinics?: Clinic[];
-    role?: Role | null;
+    role?: Role | null | string;
 };
 
 export interface PaginatedUsers {

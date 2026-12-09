@@ -11,6 +11,7 @@ use App\Services\RoleService;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,6 +33,7 @@ class UserController extends Controller
     public function updateProfile(UpdateProfileRequest $request): RedirectResponse
     {
         $this->user_service->updateProfile($request->user(), $request->validated());
+
         return redirect()->back()->with('success', 'Profile updated successfully.');
     }
 
@@ -40,13 +42,11 @@ class UserController extends Controller
         $clinic = $this->clinic_service->getClinic($slug);
         $employees = $this->clinic_service->getClinicEmployees($clinic);
         $roles = $this->role_service->getRolesForClinic();
-        $allUsers = $this->user_service->getAllUsers();
 
         return Inertia::render('employees/index', [
             'clinic' => $clinic,
             'employees' => $employees,
             'roles' => $roles,
-            'all_users' => $allUsers,
         ]);
     }
 
@@ -57,20 +57,22 @@ class UserController extends Controller
         $mode = $data['mode'] ?? 'new';
         $roleId = (int) $data['role_id'];
 
-        if ($mode === 'new') {
-            $user = $this->user_service->createUser([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => $data['password'],
-                'phone' => $data['phone'] ?? null,
-                'role_id' => $roleId,
-            ]);
-            $userId = $user->id;
-        } else {
-            $userId = (int) $data['user_id'];
-        }
+        DB::transaction(function () use ($clinic, $data, $mode, $roleId): void {
+            if ($mode === 'new') {
+                $user = $this->user_service->createUser([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'password' => $data['password'],
+                    'phone' => $data['phone'] ?? null,
+                    'role_id' => $roleId,
+                ]);
+                $userId = $user->id;
+            } else {
+                $userId = (int) $data['user_id'];
+            }
 
-        $this->clinic_service->addUserToClinic($clinic, $userId, $roleId);
+            $this->clinic_service->addUserToClinic($clinic, $userId, $roleId);
+        });
 
         return redirect()->back()->with('success', 'Employee added successfully.');
     }
@@ -80,8 +82,10 @@ class UserController extends Controller
         $clinic = $this->clinic_service->getClinic($slug);
         $data = $request->validated();
 
-        $this->user_service->updateUser($user, $data);
-        $this->clinic_service->updateClinicUserRole($clinic, $user->id, (int) $data['role_id']);
+        DB::transaction(function () use ($clinic, $user, $data): void {
+            $this->user_service->updateUser($user, $data);
+            $this->clinic_service->updateClinicUserRole($clinic, $user->id, (int) $data['role_id']);
+        });
 
         return redirect()->back()->with('success', 'Employee updated successfully.');
     }
@@ -98,7 +102,6 @@ class UserController extends Controller
 
         return redirect()->back()->with('success', 'Employee removed successfully.');
     }
-
 
     public function users_page(Request $request): Response
     {

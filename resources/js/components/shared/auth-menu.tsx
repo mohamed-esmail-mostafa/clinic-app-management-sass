@@ -8,10 +8,12 @@ import useImport from '@/hooks/use-import';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import useAuth from '@/hooks/use-auth';
+import useAuthClinics from '@/hooks/use-auth-clinics';
 
 export default function AuthMenu() {
     const { auth } = useAuth()
-    const { t,tc } = useImport();
+    const { authClinic } = useAuthClinics()
+    const { t, tc } = useImport();
     const cleanup = useMobileNavigation();
     const handleLogout = () => {
         cleanup();
@@ -38,7 +40,7 @@ export default function AuthMenu() {
                         <div className="flex flex-col space-y-1 leading-none">
                             <p className="font-medium">{auth.user.name}</p>
                             <p className="w-50 truncate text-sm text-muted-foreground">
-                                {auth.user.email}
+                                {auth?.user?.email}
                             </p>
                         </div>
                     </div>
@@ -49,7 +51,7 @@ export default function AuthMenu() {
 
 
 
-                    {auth?.user?.role?.slug === "admin" ? (
+                    {auth?.user?.role === "admin" ? (
                         <DropdownMenuItem >
 
                             <Link href={"/admin/website-settings"} className='flex items-center'>
@@ -60,12 +62,12 @@ export default function AuthMenu() {
                     ) : null}
 
 
-                    {auth?.user?.role?.slug === "doctor" || auth?.user?.role?.slug === "nurse" || auth?.user?.role?.slug === "receptionist" ? (
+                    {auth?.user?.role === "doctor" || auth?.user?.role === "nurse" || auth?.user?.role === "receptionist" ? (
                         <DropdownMenuItem >
 
-                            <Link href={"/clinic/overview"} className='flex items-center'>
+                            <Link href={`/clinic/${authClinic.slug}/overview`} className='flex items-center'>
                                 <DatabaseIcon className="mr-2 h-4 w-4" />
-                                <span>{t('common.clinic-dashboard')}</span>
+                                <span>{tc('clinic-dashboard')}</span>
                             </Link>
                         </DropdownMenuItem>
                     ) : null}

@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class ClinicService
 {
     public function __construct(
-        protected CloudinaryService $cloudinary_service, 
+        protected CloudinaryService $cloudinary_service,
         protected RoleService $role_service
     ) {}
 
@@ -100,6 +100,7 @@ class ClinicService
 
                 User::where('id', $user->id)->update([
                     'role_id' => $dockerRole->id,
+                    'role' => $dockerRole->slug,
                 ]);
             }
         }
@@ -118,7 +119,7 @@ class ClinicService
             $counter = 1;
 
             while (Clinic::where('slug', $slug)->where('id', '!=', $clinic->id)->exists()) {
-                $slug = $baseSlug . '-' . $counter;
+                $slug = $baseSlug.'-'.$counter;
                 $counter++;
             }
         }
@@ -213,38 +214,36 @@ class ClinicService
             ->get();
     }
 
-
-// public function getClinicEmployees(
-//     Clinic $clinic,
-//     array $columns = ['id', 'clinic_id', 'user_id', 'role_id'],
-//     array $relations = [
-//         'user:id,name,email,phone',
-//         'role:id,name',
-//     ],
-//     ?string $search = null,
-//     array $searchColumns = ['name', 'email', 'phone'],
-//     ?int $roleId = null,
-//     int $perPage = 10
-// ) {
-//     return $clinic->clinicUsers()
-//         ->select($columns)
-//         ->with($relations)
-//         ->when($roleId, function ($query) use ($roleId) {
-//             $query->where('role_id', $roleId);
-//         })
-//         ->when($search && $searchColumns, function ($query) use ($search, $searchColumns) {
-//             $query->whereHas('user', function ($q) use ($search, $searchColumns) {
-//                 $q->where(function ($subQuery) use ($search, $searchColumns) {
-//                     foreach ($searchColumns as $column) {
-//                         $subQuery->orWhere($column, 'LIKE', "%{$search}%");
-//                     }
-//                 });
-//             });
-//         })
-//         ->paginate($perPage)
-//         ->withQueryString();
-// }
-
+    // public function getClinicEmployees(
+    //     Clinic $clinic,
+    //     array $columns = ['id', 'clinic_id', 'user_id', 'role_id'],
+    //     array $relations = [
+    //         'user:id,name,email,phone',
+    //         'role:id,name',
+    //     ],
+    //     ?string $search = null,
+    //     array $searchColumns = ['name', 'email', 'phone'],
+    //     ?int $roleId = null,
+    //     int $perPage = 10
+    // ) {
+    //     return $clinic->clinicUsers()
+    //         ->select($columns)
+    //         ->with($relations)
+    //         ->when($roleId, function ($query) use ($roleId) {
+    //             $query->where('role_id', $roleId);
+    //         })
+    //         ->when($search && $searchColumns, function ($query) use ($search, $searchColumns) {
+    //             $query->whereHas('user', function ($q) use ($search, $searchColumns) {
+    //                 $q->where(function ($subQuery) use ($search, $searchColumns) {
+    //                     foreach ($searchColumns as $column) {
+    //                         $subQuery->orWhere($column, 'LIKE', "%{$search}%");
+    //                     }
+    //                 });
+    //             });
+    //         })
+    //         ->paginate($perPage)
+    //         ->withQueryString();
+    // }
 
     public function updateClinicUserRole(Clinic $clinic, int $userId, int $roleId): bool
     {
@@ -259,7 +258,6 @@ class ClinicService
             ]);
     }
 
-
     private function generateSlug(string $name): string
     {
         $baseSlug = mb_strtolower(
@@ -273,46 +271,41 @@ class ClinicService
         $counter = 1;
 
         while (Clinic::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 
         return $slug;
     }
 
-
     public function getClinicPatients(
-        string $slug ,
+        string $slug,
         ?string $search = null,
         ?string $gender = null,
-        ?string $status = null, 
-        array $relations =[], 
-        array $columns = ["*"] , 
-        array $counts =[]){
-       return $this->getClinic($slug)
+        ?string $status = null,
+        array $relations = [],
+        array $columns = ['*'],
+        array $counts = [])
+    {
+        return $this->getClinic($slug)
             ->patients()
             ->select($columns)
-             ->when($search, function ($query) use ($search) {
+            ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('patients.first_name', 'like', "%{$search}%")
                         ->orWhere('patients.last_name', 'like', "%{$search}%")
                         ->orWhere('patients.phone', 'like', "%{$search}%");
                 });
             })
-
             ->when($gender && $gender !== 'all', function ($query) use ($gender) {
                 $query->where('patients.gender', $gender);
             })
-
             ->when($status && $status !== 'all', function ($query) use ($status) {
                 $query->where('patients.is_active', $status === 'active');
             })
             ->with($relations)
             ->withCount($counts)
             ->paginate(10)
-            ->withQueryString();   
+            ->withQueryString();
     }
-
-
- 
 }

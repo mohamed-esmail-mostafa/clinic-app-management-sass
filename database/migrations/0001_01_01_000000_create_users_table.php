@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('avatar_id')->nullable();
             $table->string('phone')->nullable()->unique();
             $table->foreignId('role_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('role')->default('user');
             $table->rememberToken();
             $table->timestamps();
         });

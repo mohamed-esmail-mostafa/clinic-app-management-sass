@@ -63,6 +63,8 @@ export default function About() {
                             <img
                                 src="/images/clinic_reception.jpg"
                                 alt="Clinic Interior"
+                                loading='lazy'
+                                decoding='async'
                                 className="w-full h-[350px] sm:h-[420px] object-cover"
                             />
 

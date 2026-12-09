@@ -17,29 +17,40 @@ use Inertia\Response;
 
 class RedirectController extends Controller
 {
-
     // Home Page
     public function home_page()
     {
-       return Inertia::render('home/index');
-        
+        return Inertia::render('home/index');
+
     }
 
     // Redirect user after login
     public function redirect()
     {
         $user = Auth::user();
+        //    dd($user->clinics[0]->slug);
 
-        switch ($user->role?->slug ?? '') {
+        switch ($user->role) {
             case 'admin':
                 return redirect()->route('admin.dashboard');
             case 'doctor':
-                return redirect()->route('clinics.overview');
+                return redirect()->route('clinics.overview', $user->clinics[0]->slug);
             case 'user':
                 return redirect()->route('user.dashboard');
             default:
                 return redirect()->route('clinic.create.page');
         }
+
+        // switch ($user->role?->slug ?? '') {
+        //     case 'admin':
+        //         return redirect()->route('admin.dashboard');
+        //     case 'doctor':
+        //         return redirect()->route('clinics.overview');
+        //     case 'user':
+        //         return redirect()->route('user.dashboard');
+        //     default:
+        //         return redirect()->route('clinic.create.page');
+        // }
     }
 
     // admin Overview

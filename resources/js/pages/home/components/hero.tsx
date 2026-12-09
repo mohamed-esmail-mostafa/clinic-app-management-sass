@@ -161,13 +161,15 @@ export default function Hero() {
                     <div className="lg:col-span-5 relative flex justify-center">
                         <div className="relative w-full max-w-md lg:max-w-none">
                             {/* Decorative Backdrop shape */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-emerald-400/20 rounded-3xl blur-2xl transform scale-95 -z-10" />
+                            <div className="absolute inset-0 bg-linear-to-tr from-primary/30 to-emerald-400/20 rounded-3xl blur-2xl transform scale-95 -z-10" />
 
                             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white dark:border-gray-800 bg-white dark:bg-gray-900">
                                 <img
                                     src="/images/hero_doctor.jpg"
                                     alt="Doctor"
-                                    className="w-full h-[400px] sm:h-[480px] object-cover object-top"
+                                    loading='lazy'
+                                    decoding='async'
+                                    className="w-full h-100 sm:h-120 object-cover object-top"
                                 />
 
                                 {/* Floating Tag overlay */}

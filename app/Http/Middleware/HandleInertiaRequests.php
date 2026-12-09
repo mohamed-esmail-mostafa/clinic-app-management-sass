@@ -38,22 +38,25 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
 
         if ($user) {
-            $user->load([
-                'role',
-                'clinics',
-                'clinicUser.role',
-            ]);
-
-            $user->clinics->each(function ($clinic) use ($user) {
-                $clinicUser = $user->clinicUser
-                    ->firstWhere('clinic_id', $clinic->id);
-
-                $clinic->setRelation('role', $clinicUser?->role);
-            });
-
-            // Remove clinicUser from the serialized user
-            $user->unsetRelation('clinicUser');
+            $user->load(['clinics']);
         }
+
+        // if ($user) {
+        //     $user->load([
+        //         'role',
+        //         'clinics',
+        //         'clinicUser.role',
+        //     ]);
+
+        //     $user->clinics->each(function ($clinic) use ($user) {
+        //         $clinicUser = $user->clinicUser
+        //             ->firstWhere('clinic_id', $clinic->id);
+
+        //         $clinic->setRelation('role', $clinicUser?->role);
+        //     });
+
+        //     $user->unsetRelation('clinicUser');
+        // }
 
         return [
             ...parent::share($request),
@@ -61,14 +64,12 @@ class HandleInertiaRequests extends Middleware
             // 'auth' => [
             //     'user' => $request->user()?->load(['clinics', 'clinicUser.role']),
             // ],
-            'auth' => [
-                'user' => $user,
-            ],
+            'auth' => ['user' => $user],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
 
             'flash' => [
-                'success' => fn() => $request->session()->get('success'),
-                'error' => fn() => $request->session()->get('error'),
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ];
     }

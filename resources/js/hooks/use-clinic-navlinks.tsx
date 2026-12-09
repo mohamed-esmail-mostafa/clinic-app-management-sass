@@ -7,7 +7,7 @@ export default function useClinicNavlinks() {
     const { tClinic } = useImport()
     const { authClinic } = useAuthClinics()
     const NAV_ITEMS = [
-        { key: tClinic('sidebar.overview'), href: '/clinic/overview', icon: LayoutDashboard },
+        { key: tClinic('sidebar.overview'), href: `/clinic/${authClinic?.slug}/overview`, icon: LayoutDashboard },
         { key: tClinic('sidebar.patients'), href: `/clinic/${authClinic?.slug}/patients`, icon: Users },
         { key: tClinic('sidebar.patients-settings'), href: `/clinic/settings/${authClinic?.slug}/patients`, icon: Users },
         { key: tClinic('sidebar.visit-settings'), href: `/clinic/settings/${authClinic?.slug}/visits`, icon: Settings2Icon },
